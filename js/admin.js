@@ -252,6 +252,8 @@
       ['접수일시', item.date],
       ['연락처', item.phone],
       ['이메일', item.email],
+      ['성별', item.gender],
+      ['연령 (만 나이)', item.age],
       ['관심 프로그램', item.program],
       ['영어 회화', item.englishLevel],
       ['가능 언어', item.languages],

@@ -1,7 +1,6 @@
 /* =========================================================
    상담 신청서 입력 검사 (5단계)
-   - 필수 칸(성명·연락처·이메일·개인정보 동의)이 올바른지 확인합니다.
-   - 틀린 칸은 빨간 테두리 + 아래에 한국어 안내 문구를 보여 줍니다.
+   - 필수 칸의 입력을 검사하고, 선택한 언어로 오류를 안내합니다.
    - 한국 휴대폰 번호는 입력하는 동안 자동으로 "-"를 넣어 줍니다.
    - 이메일 주소의 흔한 오타(gmial.com 등)는 고치기 버튼을 보여 줍니다.
    - 검사를 통과하면 sendApplication()이 구글 Apps Script로 보냅니다. (8단계)
@@ -16,6 +15,8 @@
     name: form.elements.name,
     phone: form.elements.phone,
     email: form.elements.email,
+    gender: form.elements.gender,
+    age: form.elements.age,
     agree: form.elements.agree,
   };
 
@@ -48,6 +49,14 @@
       if (/\s/.test(v)) return T('msg.email.space');
       if (!/^[^@]+@[^@]+\.[a-z]{2,}$/i.test(v)) return T('msg.email.form');
       return '';
+    },
+    gender(value) {
+      return value === '남' || value === '여' ? '' : T('msg.gender');
+    },
+    age(value, input) {
+      if (!value && !input.validity.badInput) return T('msg.age.empty');
+      return /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 120
+        ? '' : T('msg.age.range');
     },
     agree(_, input) {
       return input.checked ? '' : T('msg.agree');
@@ -144,7 +153,8 @@
      - 칸을 벗어날 때(blur) 처음 검사
      - 한 번 빨갛게 표시된 칸은, 고치는 즉시 다시 검사해서 빨간색을 지워 줌 */
   const touched = {};
-  ['name', 'phone', 'email'].forEach((name) => {
+  const order = ['name', 'phone', 'email', 'gender', 'age', 'agree'];
+  order.slice(0, -1).forEach((name) => {
     const input = fields[name];
     input.addEventListener('blur', () => {
       if (!input.value.trim() && !touched[name]) return; // 그냥 지나친 빈 칸은 아직 혼내지 않기
@@ -162,12 +172,16 @@
     });
   });
   fields.agree.addEventListener('change', () => { check('agree'); hideStatus(); });
+  document.addEventListener('i18n:change', () => {
+    Object.keys(touched).forEach(check);
+    suggestEmail();
+    hideStatus();
+  });
 
   /* ---------- 8. 신청 버튼을 눌렀을 때 ---------- */
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); // 페이지가 새로고침되지 않게 막기
 
-    const order = ['name', 'phone', 'email', 'agree'];
     const bad = order.filter((name) => {
       touched[name] = true;
       return !check(name);
@@ -186,6 +200,8 @@
       name: fields.name.value.trim(),
       phone: fields.phone.value.trim(),
       email: fields.email.value.trim().toLowerCase(),
+      gender: fields.gender.value,
+      age: Number(fields.age.value),
       englishLevel: form.elements.englishLevel.value,
       languages: form.elements.languages.value.trim(),
       program: form.elements.program.value,

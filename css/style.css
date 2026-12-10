@@ -547,6 +547,13 @@ tbody td:first-child { font-weight: 700; color: var(--navy-900); white-space: no
 
 .form-card { margin-top: 20px; }
 
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.form-row select { padding-right: 32px; background-position: right 10px center; }
+
 form label {
   display: block;
   margin-bottom: 18px;
@@ -557,6 +564,7 @@ form label {
 form input[type="text"],
 form input[type="tel"],
 form input[type="email"],
+form input[type="number"],
 form input[type="password"],
 form select,
 form textarea {
@@ -610,9 +618,9 @@ details ul { margin-top: 8px; }
 
 /* 입력 검사 (5단계) */
 form .hint { display: block; margin-top: 6px; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
-form input.is-invalid { border-color: #e5484d; background: #fff7f7; }
-form input.is-invalid:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.18); }
-form input.is-valid { border-color: var(--green-500); }
+form :is(input, select).is-invalid { border-color: #e5484d; background-color: #fff7f7; }
+form :is(input, select).is-invalid:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.18); }
+form :is(input, select).is-valid { border-color: var(--green-500); }
 .agree.is-invalid { background: #fff0f0; box-shadow: inset 0 0 0 1.5px #e5484d; }
 .field-error {
   margin: 6px 0 0;

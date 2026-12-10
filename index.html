@@ -122,6 +122,20 @@
           <input type="email" name="email" placeholder="example@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100" required>
         </label>
 
+        <div class="form-row">
+          <label><span data-i18n="form.gender">성별</span> <span class="req">*</span>
+            <select name="gender" required>
+              <option value="" data-i18n="form.gender.choose">선택</option>
+              <option value="남" data-i18n="form.gender.male">남</option>
+              <option value="여" data-i18n="form.gender.female">여</option>
+            </select>
+          </label>
+
+          <label><span data-i18n="form.age">연령 (만 나이)</span> <span class="req">*</span>
+            <input type="number" name="age" inputmode="numeric" min="1" max="120" step="1" required>
+          </label>
+        </div>
+
         <label><span data-i18n="form.eng">현재 영어 회화 수준 (선택)</span>
           <select name="englishLevel">
             <option value="" data-i18n="form.choose">선택해 주세요</option>
@@ -160,7 +174,7 @@
         <details>
           <summary data-i18n="form.agree.more">내용 보기</summary>
           <ul>
-            <li data-i18n="form.pp1">수집 항목: 성명, 연락처, 이메일, 영어 회화 수준, 가능 언어, 관심 프로그램</li>
+            <li data-i18n="form.pp1">수집 항목: 성명, 연락처, 이메일, 성별, 연령, 영어 회화 수준, 가능 언어, 관심 프로그램</li>
             <li data-i18n="form.pp2">이용 목적: 취업 상담 및 입학 자료 안내</li>
             <li data-i18n="form.pp3">보관 기간: 상담 종료 후 1년 (요청 시 즉시 삭제)</li>
             <li data-i18n="form.pp4">동의하지 않으실 수 있으며, 이 경우 상담 신청이 제한됩니다.</li>

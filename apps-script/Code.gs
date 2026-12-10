@@ -43,7 +43,7 @@ const MEMO_MAX_LEN = 1000;          // 메모 최대 글자 수
 // 신청목록 시트의 칸 이름 (칸은 "이름"으로 찾으므로 시트에서 순서를 바꿔도 됩니다)
 // 기존 시트에 없는 칸(예: 10단계의 답변일시)은 자동으로 맨 오른쪽에 추가됩니다.
 const HEADERS = [
-  '신청번호', '접수일시', '성명', '연락처', '이메일',
+  '신청번호', '접수일시', '성명', '연락처', '이메일', '성별', '연령',
   '영어회화수준', '가능언어', '관심프로그램', '개인정보동의', '유입경로',
   '상태', '담당자답변', '신청자추가질문', '메모', '답변일시',
 ];
@@ -96,6 +96,8 @@ function handleApply_(body) {
     name: clean_(body.name, 40),
     phone: clean_(body.phone, 20),
     email: clean_(body.email, 100).toLowerCase(),
+    gender: body.gender,
+    age: body.age,
     englishLevel: clean_(body.englishLevel, 60),
     languages: clean_(body.languages, 100),
     program: clean_(body.program, 60),
@@ -123,6 +125,8 @@ function handleApply_(body) {
       '성명': data.name,
       '연락처': "'" + data.phone,     // 앞의 ' 는 "글자로 저장"하라는 뜻 (+60, 010 의 0이 사라지지 않게)
       '이메일': data.email,
+      '성별': data.gender,
+      '연령': data.age,
       '영어회화수준': data.englishLevel,
       '가능언어': data.languages,
       '관심프로그램': data.program || '미선택',
@@ -167,6 +171,8 @@ function validate_(d, agreed) {
   const digits = d.phone.replace(/\D/g, '');
   if (digits.length < 8 || digits.length > 15) return '연락처를 정확히 입력해 주세요.';
   if (!EMAIL_RE.test(d.email)) return '이메일 주소 형식이 올바르지 않습니다.';
+  if (d.gender !== '남' && d.gender !== '여') return '성별을 선택해 주세요.';
+  if (!Number.isInteger(d.age) || d.age < 1 || d.age > 120) return '만 나이를 1~120 사이의 정수로 입력해 주세요.';
   if (!agreed) return '개인정보 수집·이용에 동의해 주셔야 신청할 수 있습니다.';
   return '';
 }
@@ -426,6 +432,8 @@ function adminView_(r) {
     name: String(r['성명'] || ''),
     phone: String(r['연락처'] || ''),
     email: String(r['이메일'] || ''),
+    gender: String(r['성별'] || ''),
+    age: String(r['연령'] || ''),
     englishLevel: String(r['영어회화수준'] || ''),
     languages: String(r['가능언어'] || ''),
     program: String(r['관심프로그램'] || '미선택'),
@@ -556,6 +564,7 @@ function notifyAdmins_(id, d, settings) {
 
   const rows = [
     ['신청번호', id], ['성명', d.name], ['연락처', d.phone], ['이메일', d.email],
+    ['성별', d.gender], ['연령', d.age],
     ['영어회화수준', d.englishLevel || '-'], ['가능언어', d.languages || '-'],
     ['관심프로그램', d.program || '미선택'], ['유입경로', d.source || '-'],
   ];
@@ -781,6 +790,7 @@ function setup() {
 function testApply() {
   const result = handleApply_({
     name: '테스트', phone: '010-0000-0000', email: Session.getEffectiveUser().getEmail(),
+    gender: '남', age: 25,
     englishLevel: '중급 (일상 대화 가능)', languages: '없음', program: '크루즈 면접',
     source: '편집기 테스트', agree: true,
   });
