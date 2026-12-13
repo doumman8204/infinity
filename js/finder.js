@@ -56,13 +56,15 @@
   });
 
   function showResult(key, showBirmingham, keepScroll) {
+    const coursePrice = document.querySelector('#program-' + key + ' [data-course-myr]');
     result.className = 'is-done';
     result.innerHTML = `
       <span class="finder-badge">${T('fd.badge')}</span>
       <h3 class="finder-title">${T('fd.' + key + '.title')}</h3>
       <p class="finder-reason">${T('fd.' + key + '.reason')}</p>
-      <p class="finder-price"><small>${T('fd.total')}</small>${T('fd.' + key + '.price')}</p>
+      <p class="finder-price" data-course-myr="${Number(coursePrice?.dataset.courseMyr)}"><span class="price-label">${T('fd.total')}</span><span class="price-myr"></span><span class="price-converted" hidden></span></p>
       <p class="note fx-note">${T('fx.note')}</p>
+      <p class="note fx-note" data-fx-status></p>
       <div class="finder-actions">
         <a href="#apply" class="btn btn-primary btn-block" data-apply="${key}">${T('fd.apply')}</a>
         <a href="#program-${key}" class="btn btn-outline btn-block" data-detail="${key}">${T('fd.detail')}</a>
@@ -74,6 +76,7 @@
       </a>` : ''}
       <button type="button" class="finder-reset">${T('fd.reset')}</button>
     `;
+    window.renderCoursePrices(result);
     // 결과가 화면 아래로 가려져 있으면 보이는 곳까지 살짝 내려 주기
     // (언어만 바꾼 경우에는 화면을 움직이지 않습니다)
     if (!keepScroll) result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

@@ -69,6 +69,17 @@
   }
 
   var FLAG = {
+    us: '<svg viewBox="0 0 60 40" aria-hidden="true">' +
+        '<rect width="60" height="40" fill="#fff"/>' +
+        '<path d="M0 1.54h60m-60 6.15h60m-60 6.15h60m-60 6.16h60m-60 6.15h60m-60 6.16h60m-60 6.15h60" stroke="#B31942" stroke-width="3.08"/>' +
+        '<rect width="24" height="21.54" fill="#0A3161"/>' +
+        Array.from({ length: 9 }, function (_, row) {
+          var count = row % 2 ? 5 : 6;
+          return Array.from({ length: count }, function (_, col) {
+            var x = (col + (count === 5 ? 1 : 0.5)) * 4;
+            return '<circle cx="' + x + '" cy="' + ((row + 0.5) * 2.39).toFixed(2) + '" r="0.57" fill="#fff"/>';
+          }).join('');
+        }).join('') + '</svg>',
     // 영국 (영어)
     en: '<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
         '<rect width="60" height="40" fill="#012169"/>' +
@@ -207,6 +218,6 @@
   }
 
   // 다른 파일(신청서 안내문 등)에서도 쓸 수 있게 열어 둡니다
-  window.INFINITY_I18N = { apply: apply, t: t };
+  window.INFINITY_I18N = { apply: apply, t: t, flag: function (code) { return FLAG[code] || ''; } };
   window.T = t;
 })();

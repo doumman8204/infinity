@@ -145,7 +145,7 @@ window.INFINITY_TEXT.en = {
   'fd.empty': 'Answer both questions to see your recommendation.',
 
   /* ===== 6. 프로그램 A~D ===== */
-  'fx.note': '※ Programme totals are quoted in Malaysian ringgit (RM).',
+  'fx.note': 'Programme prices are in Malaysian ringgit (RM). Converted totals in parentheses use reference exchange rates.',
   'pg.h2': 'Choose your route to a cruise line interview',
   'pg.a.t'  : 'A. Cruise interview',
   'pg.a.who': 'For applicants who can <strong>converse in English and already have hotel experience</strong>',

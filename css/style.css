@@ -22,6 +22,8 @@
   --line: #dfe6ee;       /* 테두리 선 */
   --bg: #ffffff;         /* 기본 배경 */
   --bg-soft: #f3f7fb;    /* 옅은 회색빛 배경 (섹션 번갈아 쓰기) */
+  --course-title-size: 1.2rem;
+  --course-detail-size: 0.92rem;
 
   --radius: 14px;        /* 모서리 둥글기 */
   --shadow: 0 6px 20px rgba(6, 24, 47, 0.08);
@@ -70,7 +72,7 @@ h1, h2, h3, h4 {
   margin: 0 0 12px;
 }
 h2 { font-size: 1.6rem; font-weight: 800; }
-h3 { font-size: 1.2rem; font-weight: 700; margin-top: 36px; }
+h3 { font-size: var(--course-title-size); font-weight: 700; margin-top: 36px; }
 h4 { font-size: 1.05rem; font-weight: 700; }
 p  { margin: 0 0 14px; }
 strong { color: var(--navy-700); }
@@ -418,7 +420,7 @@ tbody td:first-child { font-weight: 700; color: var(--navy-900); white-space: no
 .program .for-who strong { color: var(--sea-500); }
 
 /* 가격 목록: 항목 ··· 금액 */
-.price-list { list-style: none; padding: 0; margin: 0 0 8px; font-size: 0.92rem; }
+.price-list { list-style: none; padding: 0; margin: 0 0 8px; font-size: var(--course-detail-size); }
 .price-list li {
   display: flex;
   justify-content: space-between;
@@ -434,11 +436,26 @@ tbody td:first-child { font-weight: 700; color: var(--navy-900); white-space: no
 .price {
   margin: 12px 0 0;
   text-align: right;
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: var(--course-title-size);
+  font-weight: 700;
   color: var(--navy-900);
 }
-.price small { font-size: 0.9rem; font-weight: 600; color: var(--muted); margin-right: 6px; }
+.price-label { margin-inline-end: 0.25em; }
+.price-myr { white-space: nowrap; }
+.price-converted {
+  margin-inline-start: 0.45em;
+  font-size: var(--course-detail-size);
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.price-flag {
+  display: inline-block;
+  width: 1.35em;
+  margin-inline: 0.12em 0.26em;
+  vertical-align: -0.12em;
+}
+.price-flag svg { display: block; width: 100%; height: auto; }
 
 /* 추천 배지 (6단계 추천 기능에서 사용) */
 .card.is-recommended { border: 2px solid var(--gold-400); }
@@ -712,15 +729,14 @@ legend { padding: 0 6px; font-weight: 700; color: var(--navy-900); }
   font-size: 0.8rem;
   font-weight: 800;
 }
-.finder-title { margin: 12px 0 8px; font-size: 1.15rem; color: var(--navy-900); }
+.finder-title { margin: 12px 0 8px; font-size: var(--course-title-size); color: var(--navy-900); }
 .finder-reason { margin: 0; color: var(--muted); font-size: 0.95rem; }
 .finder-price {
   margin: 12px 0 16px;
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: var(--course-title-size);
+  font-weight: 700;
   color: var(--navy-900);
 }
-.finder-price small { font-size: 0.9rem; font-weight: 600; color: var(--muted); margin-right: 6px; }
 .finder-actions { display: grid; gap: 8px; }
 .finder-extra {
   display: block;

@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <!-- 글꼴: Pretendard (한글이 깔끔하게 보이는 무료 글꼴) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=course-rates-1">
 </head>
 <body>
 
@@ -297,7 +297,8 @@
     <section id="programs">
       <span class="eyebrow">PROGRAMS</span>
       <h2 data-i18n="pg.h2">프로그램 안내</h2>
-      <p class="note fx-note" data-i18n="fx.note"></p>
+      <p class="note fx-note" data-i18n="fx.note">※ 기준 금액은 말레이시아 링깃(RM)이며, 괄호 안은 참고 환율로 계산한 금액입니다.</p>
+      <p class="note fx-note" data-fx-status></p>
 
       <article id="program-a" class="card program">
         <h3 data-i18n="pg.a.t">A. 크루즈 면접</h3>
@@ -306,7 +307,7 @@
           <li><span data-i18n="pg.i.visa">관광 비자</span></li>
           <li><span data-i18n="pg.i.intv">크루즈 면접 교육 (1차 / 2차 / 최종)</span></li>
         </ul>
-        <p class="price"><small data-i18n="pg.total">총</small><span data-i18n="pg.v.100b">RM3,000</span></p>
+        <p class="price" data-course-myr="3000"><span class="price-label" data-i18n="pg.total">총</span><span class="price-myr">RM3,000</span><span class="price-converted" hidden></span></p>
       </article>
 
       <article id="program-b" class="card program">
@@ -318,7 +319,7 @@
           <li><span data-i18n="pg.i.intern">5성급 호텔 인턴십 연계 (6개월)</span></li>
           <li><span data-i18n="pg.i.intv2">크루즈 면접 교육 (1차 / 2차 / 최종)</span></li>
         </ul>
-        <p class="price"><small data-i18n="pg.total2">총</small><span data-i18n="pg.v.520">RM16,000</span></p>
+        <p class="price" data-course-myr="16000"><span class="price-label" data-i18n="pg.total2">총</span><span class="price-myr">RM16,000</span><span class="price-converted" hidden></span></p>
       </article>
 
       <article id="program-c" class="card program">
@@ -330,7 +331,7 @@
           <li><span data-i18n="pg.i.eng">INFINITY 12주 어학연수 (등록비, 레벨 테스트 포함)</span></li>
           <li><span data-i18n="pg.i.intv2">크루즈 면접 교육 (1차 / 2차 / 최종)</span></li>
         </ul>
-        <p class="price"><small data-i18n="pg.total3">총</small><span data-i18n="pg.v.525">RM16,000</span></p>
+        <p class="price" data-course-myr="16000"><span class="price-label" data-i18n="pg.total3">총</span><span class="price-myr">RM16,000</span><span class="price-converted" hidden></span></p>
       </article>
 
       <article id="program-d" class="card program">
@@ -343,7 +344,7 @@
           <li><span data-i18n="pg.i.intern">5성급 호텔 인턴십 연계 (6개월)</span></li>
           <li><span data-i18n="pg.i.intv2">크루즈 면접 교육 (1차 / 2차 / 최종)</span></li>
         </ul>
-        <p class="price"><small data-i18n="pg.total4">총</small><span data-i18n="pg.v.960">RM29,500</span></p>
+        <p class="price" data-course-myr="29500"><span class="price-label" data-i18n="pg.total4">총</span><span class="price-myr">RM29,500</span><span class="price-converted" hidden></span></p>
       </article>
 
       <div class="callout">
@@ -415,9 +416,10 @@
           <li><span data-i18n="bcu.pr2">Diploma 과정 (24주) + 5성급 호텔 인턴십 (6개월)</span></li>
           <li><span data-i18n="bcu.pr3">크루즈 면접 교육 (1차 / 2차 / 최종)</span></li>
         </ul>
-        <p class="price"><small data-i18n="pg.total5">총</small><span data-i18n="bcu.v">RM42,100</span></p>
+        <p class="price" data-course-myr="42100"><span class="price-label" data-i18n="pg.total5">총</span><span class="price-myr">RM42,100</span><span class="price-converted" hidden></span></p>
         <p class="note" style="margin:8px 0 0" data-i18n="bcu.pr.note">불포함 내역은 A~D 프로그램과 같습니다.</p>
-      <p class="note fx-note" data-i18n="fx.note"></p>
+        <p class="note fx-note" data-i18n="fx.note">※ 기준 금액은 말레이시아 링깃(RM)이며, 괄호 안은 참고 환율로 계산한 금액입니다.</p>
+        <p class="note fx-note" data-fx-status></p>
       </article>
 
       <h3 data-i18n="bcu.vs">전문대 vs 버밍험 프로그램</h3>
@@ -434,7 +436,6 @@
           </tbody>
         </table>
       </div>
-      <p class="note fx-note" data-i18n="fx.note"></p>
     </section>
 
     <!-- ===== 8. 교육센터와 호텔 인턴십 ===== -->
@@ -553,7 +554,6 @@
         </table>
       </div>
       <p class="note" data-i18n="pc.note">※ 크루즈사에 따라 필요한 서류가 다를 수 있으며, 합격 후 정확히 안내해 드립니다.</p>
-      <p class="note fx-note" data-i18n="fx.note"></p>
     </section>
 
     <!-- ===== 10. 숙소 안내 ===== -->
@@ -695,13 +695,14 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/lang-ko.js" defer></script>
-  <script src="js/lang-en.js" defer></script>
-  <script src="js/lang-zh.js" defer></script>
-  <script src="js/i18n.js" defer></script>
+  <script src="js/lang-en.js?v=course-rates-1" defer></script>
+  <script src="js/lang-zh.js?v=course-rates-1" defer></script>
+  <script src="js/i18n.js?v=course-rates-1" defer></script>
+  <script src="js/course-prices.js?v=course-rates-1" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/api.js" defer></script>
   <script src="js/form.js" defer></script>
-  <script src="js/finder.js" defer></script>
+  <script src="js/finder.js?v=course-rates-1" defer></script>
   <script src="js/contact.js" defer></script>
 </body>
 </html>
