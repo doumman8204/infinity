@@ -11,6 +11,11 @@
    ========================================================= */
 (function () {
   const TOKEN_KEY = 'infinityAdminToken';
+  const LOGOUT_KEY = 'infinityAdminLogout';
+  const SESSION_MARKER_KEY = 'infinityAdminSessionMarker';
+  const logoutChannel = typeof BroadcastChannel === 'function'
+    ? new BroadcastChannel(LOGOUT_KEY)
+    : null;
   const PAGE_SIZE = 20;          // 한 번에 보여 줄 카드 수 ("더 보기"로 추가)
   const REPLY_MAX = 2000;
   const MEMO_MAX = 1000;
@@ -33,6 +38,8 @@
   const settingsStatus = $('settings-status');
 
   let token = storage('get') || '';
+  let sessionMarker = readMarker(sessionStorage, SESSION_MARKER_KEY);
+  let sessionGeneration = 0;
   let items = [];                // 서버에서 받은 전체 신청 (최근 것이 위)
   let settings = { emails: [], confirmMail: true, statuses: ['신규'] };
   let filter = 'all';            // 'all' | 'reply' | 상태 이름
@@ -53,15 +60,21 @@
     const btn = loginForm.querySelector('button[type="submit"]');
     btn.disabled = true;
     btn.textContent = '확인 중…';
+    const generation = sessionGeneration;
+    const marker = currentLogoutMarker();
     try {
       const result = await window.INFINITY.post('adminLogin', { password: pw.value });
+      if (generation !== sessionGeneration || marker !== currentLogoutMarker()) {
+        revoke(result.token);
+        return;
+      }
       token = result.token;
+      sessionMarker = marker;
       storage('set', token);
+      writeMarker(sessionStorage, SESSION_MARKER_KEY, sessionMarker);
       loginForm.reset();
       loginStatus.hidden = true;
-      // 로그인 시간이 지나서 다시 들어온 경우엔 쓰던 화면 그대로 (저장 안 한 글이 사라지지 않게)
-      if (items.length) showMain();
-      else await loadData();
+      await loadData();
     } catch (err) {
       console.error('[로그인 실패]', err);
       setMsg(loginStatus, 'error', err.userMessage || '연결에 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.');
@@ -73,13 +86,76 @@
 
   logoutBtn.addEventListener('click', () => {
     if (dirtyCount() && !confirm('저장하지 않은 내용이 있어요. 그래도 로그아웃할까요?')) return;
-    window.INFINITY.post('adminLogout', { token: token }).catch(() => {});
+    const marker = crypto.randomUUID();
+    writeMarker(localStorage, LOGOUT_KEY, marker);
+    logoutChannel?.postMessage(marker);
+    endSession();
+  });
+
+  function revoke(activeToken) {
+    if (activeToken) window.INFINITY.post('adminLogout', { token: activeToken }).catch(() => {});
+  }
+
+  function endSession(message, revokeToken = true) {
+    const activeToken = token;
     token = '';
+    sessionGeneration += 1;
     storage('remove');
+    writeMarker(sessionStorage, SESSION_MARKER_KEY, '');
     items = [];
     cards.clear();
     listBox.replaceChildren();
-    showLogin();
+    filterBox.replaceChildren();
+    metaLine.textContent = '';
+    searchBox.value = '';
+    settingsForm.reset();
+    settings = { emails: [], confirmMail: true, statuses: ['신규'] };
+    filter = 'all';
+    shown = PAGE_SIZE;
+    loadedAt = '';
+    mailQuota = null;
+    $('sheet-link').removeAttribute('href');
+    showLogin(message);
+    if (revokeToken) revoke(activeToken);
+  }
+
+  function readMarker(store, key) {
+    try { return store.getItem(key) || ''; } catch { return ''; }
+  }
+
+  function writeMarker(store, key, value) {
+    try { store.setItem(key, value); } catch {}
+  }
+
+  function currentLogoutMarker() {
+    return readMarker(localStorage, LOGOUT_KEY);
+  }
+
+  function onOtherLogout(marker) {
+    if (token && marker === sessionMarker) return;
+    if (token || loginForm.querySelector('button[type="submit"]').disabled) endSession();
+  }
+  logoutChannel?.addEventListener('message', (event) => onOtherLogout(event.data));
+  addEventListener('storage', (event) => {
+    if (event.key === LOGOUT_KEY && event.newValue) onOtherLogout(event.newValue);
+  });
+
+  function checkLogoutMarker() {
+    if (token && sessionMarker !== currentLogoutMarker()) endSession();
+  }
+
+  addEventListener('pagehide', () => { mainSection.hidden = true; });
+  addEventListener('pageshow', (event) => {
+    checkLogoutMarker();
+    if (event.persisted && token) location.reload();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      mainSection.hidden = true;
+    } else {
+      checkLogoutMarker();
+      if (token && loginSection.hidden) showMain();
+    }
   });
 
   function showLogin(message) {
@@ -93,19 +169,20 @@
 
   function showMain() {
     loginSection.hidden = true;
-    mainSection.hidden = false;
+    mainSection.hidden = document.hidden;
     logoutBtn.hidden = false;
   }
 
   // 서버 요청 공통: 입장권을 붙이고, 로그인 시간이 지났으면 로그인 화면으로
   async function call(action, data) {
+    const generation = sessionGeneration;
     try {
-      return await window.INFINITY.post(action, { ...data, token: token });
+      const result = await window.INFINITY.post(action, { ...data, token: token });
+      if (generation !== sessionGeneration) throw new Error('Session changed');
+      return result;
     } catch (err) {
-      if (err.result && err.result.expired) {
-        token = '';
-        storage('remove');
-        showLogin(err.userMessage);
+      if (generation === sessionGeneration && err.result && err.result.expired) {
+        endSession(err.userMessage, false);
       }
       throw err;
     }
@@ -554,6 +631,7 @@
 
   /* ---------- 9. 시작 ---------- */
   // 이 탭에서 이미 로그인했으면 바로 목록을 불러옴 (새로고침해도 로그인 유지)
+  checkLogoutMarker();
   if (token) loadData();
   else loginForm.elements.password.focus();
 })();
