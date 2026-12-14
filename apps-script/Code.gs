@@ -568,23 +568,11 @@ function notifyAdmins_(id, d, settings) {
     ['영어회화수준', d.englishLevel || '-'], ['가능언어', d.languages || '-'],
     ['관심프로그램', d.program || '미선택'], ['유입경로', d.source || '-'],
   ];
-  const table = rows.map((r) =>
-    '<tr><th style="text-align:left;padding:6px 12px;background:#f2f5fa;white-space:nowrap">' + esc_(r[0]) +
-    '</th><td style="padding:6px 12px">' + esc_(r[1]) + '</td></tr>').join('');
-  const sheetUrl = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
-
   MailApp.sendEmail({
-    to: to.join(','),
-    replyTo: d.email, // 이 메일에서 "답장"을 누르면 신청자에게 바로 갑니다
-    name: 'INFINITY Program 신청 알림',
-    subject: '[INFINITY 신규상담] ' + d.name + ' · ' + (d.program || '프로그램 미선택'),
-    htmlBody:
-      '<div style="font-family:sans-serif;color:#1b2a41">' +
-      '<h2 style="margin:0 0 12px">새 상담 신청이 들어왔습니다</h2>' +
-      '<table style="border-collapse:collapse;border:1px solid #dde3ec">' + table + '</table>' +
-      '<p style="margin-top:16px"><a href="' + sheetUrl + '">구글 시트에서 전체 신청 목록 보기</a></p>' +
-      '<p style="color:#667;font-size:13px">이 메일에 답장하면 신청자(' + esc_(d.email) + ')에게 바로 전달됩니다.</p>' +
-      '</div>',
+    to:to.join(','), replyTo:d.email, name:'INFINITY Program 신청 알림',
+    subject:'[INFINITY 신규상담] '+d.name+' · '+(d.program || '프로그램 미선택'),
+    body:rows.map(r=>r.join(' · ')).join('\n')+'\n이 메일에 답장하면 신청자에게 전달됩니다.',
+    htmlBody:intakeCard_('infinity',id,Utilities.formatDate(new Date(),'Asia/Seoul','yyyy-MM-dd HH:mm'),d.name,[d.phone,d.email],rows.slice(4),'답장 안내','이 메일에 답장하면 신청자에게 직접 전달됩니다.')
   });
 }
 
@@ -594,17 +582,7 @@ function confirmApplicant_(id, d, settings) {
     to: d.email,
     name: 'INFINITY Program',
     subject: '[INFINITY Program] 상담 신청이 접수되었습니다 (신청번호 ' + id + ')',
-    htmlBody:
-      '<div style="font-family:sans-serif;color:#1b2a41;line-height:1.7">' +
-      '<h2 style="margin:0 0 12px">' + esc_(d.name) + '님, 신청해 주셔서 감사합니다.</h2>' +
-      '<p>상담 신청이 정상적으로 접수되었습니다. 담당자가 확인 후 곧 연락드리겠습니다.</p>' +
-      '<p><b>신청번호:</b> ' + id + '<br><b>관심 프로그램:</b> ' + esc_(d.program || '미선택') + '</p>' +
-      '<p>빠른 상담을 원하시면 아래로 연락 주세요.<br>' +
-      '· 카카오톡 오픈채팅: <a href="https://open.kakao.com/o/sdRMEuIi">바로가기</a> (ID: edgarleeyt)<br>' +
-      '· 한국 전화: 010-4374-8204<br>' +
-      '· WhatsApp(말레이시아): +60 11-5392-1378</p>' +
-      '<p style="color:#667;font-size:13px">본인이 신청하지 않으셨다면 이 메일에 답장으로 알려 주세요. 즉시 삭제해 드립니다.</p>' +
-      '</div>',
+    htmlBody: customerReceipt_(d.name,id,d.program),
   };
   if (admins.length) options.replyTo = admins[0];
   MailApp.sendEmail(options);
@@ -818,4 +796,40 @@ function testAdmin() {
 function unlockAdmin() {
   CacheService.getScriptCache().remove('admin_fail');
   console.log('관리자 로그인 잠금을 풀었습니다.');
+}
+
+function intakeCard_(key, id, time, name, contact, rows, note, message, test) {
+  const [brand,subtitle,color,tint,mark] = {
+    interio:['더공감 인테리어','현장 상담 확인서','#214e47','#dbf1e9','⌂'],
+    home30:['홈체인지30','한 달 살기 상담 신청','#135777','#e7f4fa','☀'],
+    self:['더공감셀프인테리어','공사 계획 검토 신청','#64438b','#f2ecfa','▧'],
+    doum:['인테리어 도움','현장 대행 신청','#963e22','#fff0e7','⚒'],
+    infinity:['INFINITY 크루즈','크루즈 승무원 과정 상담','#1d3866','#eaf0fb','⚓']
+  }[key];
+  const h = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/\r?\n/g,'<br>');
+  const fields = rows.filter(([k,v])=>k && v!=null && String(v).trim()).map(([k,v])=>
+    '<tr><td width="34%" style="vertical-align:top;padding:9px 4px 9px 0;color:#526376;border-top:1px solid #e6ebef">'+h(k)+'</td><td style="padding:9px 0;border-top:1px solid #e6ebef;word-break:break-all"><b>'+h(v)+'</b></td></tr>').join('');
+  const url='https://admin-hub-production-5a8096d7.up.railway.app/records?site='+key;
+  return '<div lang="ko" style="background:#eef1f5;padding:18px 6px;color:#212c39;font:14px/1.65 Arial,Malgun Gothic,sans-serif">'+
+    '<div style="max-width:600px;margin:auto;background:#fff;border-radius:16px;overflow:hidden">'+
+    '<div style="background:'+color+';color:white;padding:22px 24px"><span style="float:right;font-size:40px;color:'+tint+'">'+mark+'</span><b style="font-size:12px;letter-spacing:2px;color:'+tint+'">'+(test?'테스트 · 실제 신청 아님':'신규 접수')+'</b><div style="font-size:24px;font-weight:bold">'+brand+'</div>'+subtitle+'</div>'+
+    '<div style="padding:16px 24px"><div style="font-size:12px;color:'+color+';border-bottom:1px solid #e6ebef;padding-bottom:12px;word-break:break-all"><b>접수번호　'+h(id)+'</b>　'+h(time)+'</div>'+
+    '<div style="padding:18px 0;overflow-wrap:anywhere"><span style="display:inline-block;border-radius:50%;background:'+tint+';color:'+color+';width:36px;text-align:center;line-height:36px;font-weight:bold">'+h(String(name||'신')[0])+'</span>　<b style="font-size:18px">'+h(name||'신청자')+' 님</b><br>'+h(contact.filter(Boolean).join('　·　'))+'</div>'+
+    '<b style="color:'+color+'">신청 내용</b><table width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;font-size:14px;margin:6px 0 16px">'+fields+'</table>'+
+    (message?'<div style="background:'+tint+';border-left:3px solid '+color+';padding:14px;overflow-wrap:anywhere;margin-bottom:18px"><b style="color:'+color+'">'+h(note)+'</b><br>'+h(message)+'</div>':'')+
+    '<a href="'+url+'" style="display:block;text-align:center;text-decoration:none;background:'+color+';border-radius:8px;padding:12px;color:white;font-weight:bold">관리자 화면에서 확인하기　→</a>'+
+    '<div style="text-align:center;color:#596777;font-size:12px;margin-top:18px">통합 운영 관리　·　담당자 전용　·　외부 공유 주의</div></div></div></div>';
+}
+
+function customerReceipt_(name,id,detail) {
+  const h = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const row = (k,v) => '<tr><td style="border-top:1px solid #e2e9ee;padding:10px 0;color:#52647a;width:35%">'+k+'</td><td style="border-top:1px solid #e2e9ee;padding:10px 0;word-break:break-all"><b>'+h(v)+'</b></td></tr>';
+  return '<div lang="ko" style="background:#eff3f7;padding:20px 6px;font:15px/1.75 Arial,Malgun Gothic,sans-serif;color:#263446">'+
+    '<div style="max-width:600px;margin:auto;background:white;border-radius:16px;overflow:hidden">'+
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1d3866;color:#fff"><tr><td style="padding:24px 0 24px 22px"><b style="color:#eaf0fb">INFINITY 크루즈</b><div style="font-size:21px;line-height:1.5;font-weight:bold;margin-top:6px;word-break:keep-all">상담 신청이 접수되었습니다</div></td>'+
+    '<td width="25%" style="padding-right:16px"><img alt="" width="115" style="width:100%;max-width:130px;display:block" src="https://doumman8204.github.io/infinity/mail/ship.png"></td></tr></table>'+
+    '<div style="padding:22px"><b>'+h(name)+' 님, 안녕하세요.</b><br>담당자가 신청 내용을 확인한 뒤 남겨 주신 연락처로 연락드리겠습니다.'+
+    '<table width="100%" cellspacing="0" cellpadding="0" style="font-size:14px;table-layout:fixed;margin:20px 0">'+row('신청번호',id)+row('관심 프로그램',detail||'미선택')+'</table>'+
+    '<div style="padding:15px;border-radius:9px;background:#eaf0fb;color:#1d3866"><b>먼저 문의하고 싶으신가요?</b><br><a style="color:#1d3866" href="https://open.kakao.com/o/sdRMEuIi">카카오톡　edgarleeyt</a><br>한국 전화　010-4374-8204<br>WhatsApp　+60 11-5392-1378</div></div>'+
+    '<div style="padding:14px 22px;border-top:1px solid #e2e9ee;font-size:13px;color:#526277">직접 신청하지 않으셨다면 이 메일에 답장으로 알려 주세요. 즉시 삭제해 드립니다.</div></div></div>';
 }
